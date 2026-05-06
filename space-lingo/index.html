@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Space Lingo - Zero Gravity Language Game</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&family=Zen+Maru+Gothic:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- 背景の星など -->
+        <div id="stars"></div>
+        <div id="stars2"></div>
+        <div id="stars3"></div>
+
+        <!-- プレイ領域 -->
+        <div id="play-area">
+            <!-- プレイヤーのカーソル（ジャイロで移動） -->
+            <div id="player-cursor">
+                <div class="cursor-ring"></div>
+                <div class="cursor-center"></div>
+            </div>
+            
+            <!-- 単語が追加されるコンテナ -->
+            <div id="words-container"></div>
+            <!-- エフェクト用コンテナ -->
+            <div id="effects-container"></div>
+        </div>
+
+        <!-- HUD (ヘッドアップディスプレイ) -->
+        <div id="hud" class="hidden">
+            <div class="hud-top">
+                <div class="score-box">
+                    <span class="label">SCORE</span>
+                    <span id="score-value">0</span>
+                </div>
+                <div class="target-box">
+                    <span class="label">TARGET</span>
+                    <span id="target-word" class="neon-text">???</span>
+                </div>
+                <div class="time-box">
+                    <span class="label">TIME</span>
+                    <span id="time-value">60</span>
+                </div>
+            </div>
+            <div class="hud-center">
+                <div id="combo-display" class="hidden">
+                    <span id="combo-value">0</span> COMBO!
+                </div>
+                <div id="feedback-display" class="hidden"></div>
+            </div>
+        </div>
+
+        <!-- タイトル画面 -->
+        <div id="title-screen" class="screen">
+            <div class="title-content">
+                <h1 class="neon-text title-glow">Space Lingo</h1>
+                <p class="subtitle">ゼログラビティ単語キャッチ</p>
+                
+                <div class="settings-panel">
+                    <div class="setting-group">
+                        <label>Language</label>
+                        <div class="button-group" id="lang-select">
+                            <button class="glass-btn active" data-val="en">English</button>
+                            <button class="glass-btn" data-val="zh">中文</button>
+                            <button class="glass-btn" data-val="ko">한국어</button>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <label>Level</label>
+                        <div class="button-group" id="level-select">
+                            <button class="glass-btn active" data-val="easy">初級</button>
+                            <button class="glass-btn" data-val="normal">中級</button>
+                            <button class="glass-btn" data-val="hard">上級</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="instructions">
+                    <p>📱 スマホを傾けてカーソル移動 (PCはマウス)</p>
+                    <p>👆 タップでキャッチ / スワイプで回避</p>
+                </div>
+
+                <button id="start-btn" class="neon-btn">GAME START</button>
+            </div>
+        </div>
+
+        <!-- リザルト画面 -->
+        <div id="result-screen" class="screen hidden">
+            <div class="result-content glass-panel">
+                <h2 class="neon-text">TIME UP!</h2>
+                <div class="result-stats">
+                    <div class="stat-row">
+                        <span>Final Score</span>
+                        <span id="result-score" class="highlight">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>Max Combo</span>
+                        <span id="result-combo">0</span>
+                    </div>
+                </div>
+                <button id="retry-btn" class="neon-btn">PLAY AGAIN</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- モバイルでのジャイロ許可リクエスト用モーダル (iOS向け) -->
+    <div id="permission-modal" class="screen hidden">
+        <div class="glass-panel">
+            <h3>センサーへのアクセス</h3>
+            <p>スマホの傾きでプレイするにはセンサーへのアクセス許可が必要です。</p>
+            <button id="permission-btn" class="neon-btn">許可する</button>
+        </div>
+    </div>
+
+    <script src="words.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

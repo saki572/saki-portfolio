@@ -1,0 +1,396 @@
+:root {
+    --bg-color: #0b0f19;
+    --neon-pink: #ff2a85;
+    --neon-blue: #00f0ff;
+    --neon-purple: #b537f2;
+    --neon-green: #00ff88;
+    --pastel-purple: #2a1b3d;
+    --text-main: #ffffff;
+    --font-en: 'Outfit', sans-serif;
+    --font-ja: 'Zen Maru Gothic', sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none; /* テキスト選択防止 */
+    -webkit-user-select: none;
+    touch-action: none; /* デフォルトのタッチ操作を無効化 */
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    font-family: var(--font-ja);
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+}
+
+#game-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+}
+
+/* 星屑の背景アニメーション */
+#stars, #stars2, #stars3 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: transparent;
+}
+/* 星の生成はJSで行うか、後でCSSシャドウで作成。ここではプレースホルダ */
+
+/* --------------------
+   UI Screens
+-------------------- */
+.screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    background: rgba(11, 15, 25, 0.85);
+    backdrop-filter: blur(5px);
+    transition: opacity 0.5s ease;
+}
+
+.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.title-content, .result-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 40px;
+    border-radius: 20px;
+    max-width: 90%;
+}
+
+.glass-panel {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    backdrop-filter: blur(10px);
+}
+
+.neon-text {
+    font-family: var(--font-en);
+    color: #fff;
+    text-shadow: 
+        0 0 5px #fff,
+        0 0 10px #fff,
+        0 0 20px var(--neon-pink),
+        0 0 40px var(--neon-pink),
+        0 0 80px var(--neon-pink);
+}
+
+.title-glow {
+    font-size: 3.5rem;
+    font-weight: 900;
+    margin-bottom: 10px;
+    letter-spacing: 2px;
+    text-align: center;
+}
+
+.subtitle {
+    font-size: 1.2rem;
+    color: var(--neon-blue);
+    margin-bottom: 30px;
+}
+
+/* ボタンと設定UI */
+.settings-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.setting-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+}
+
+.setting-group label {
+    font-family: var(--font-en);
+    font-size: 0.9rem;
+    color: #aaa;
+    letter-spacing: 1px;
+}
+
+.button-group {
+    display: flex;
+    gap: 10px;
+    background: rgba(0,0,0,0.3);
+    padding: 5px;
+    border-radius: 30px;
+}
+
+.glass-btn {
+    background: transparent;
+    border: none;
+    color: #888;
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-family: var(--font-ja);
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.glass-btn.active {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+}
+
+.neon-btn {
+    font-family: var(--font-en);
+    font-size: 1.5rem;
+    font-weight: 700;
+    padding: 15px 40px;
+    margin-top: 20px;
+    color: #fff;
+    background: transparent;
+    border: 2px solid var(--neon-blue);
+    border-radius: 50px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.2s;
+    box-shadow: 0 0 15px inset rgba(0, 240, 255, 0.3), 0 0 15px rgba(0, 240, 255, 0.5);
+}
+
+.neon-btn:hover, .neon-btn:active {
+    background: var(--neon-blue);
+    color: var(--bg-color);
+    box-shadow: 0 0 30px var(--neon-blue);
+}
+
+.instructions {
+    text-align: center;
+    font-size: 0.9rem;
+    color: #ccc;
+    line-height: 1.6;
+    margin-top: 10px;
+}
+
+/* --------------------
+   HUD (プレイ画面UI)
+-------------------- */
+#hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none; /* UIの裏をタップ可能に */
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.hud-top {
+    display: flex;
+    justify-content: space-between;
+    padding: 20px;
+    align-items: flex-start;
+}
+
+.score-box, .time-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: rgba(0,0,0,0.5);
+    padding: 10px 20px;
+    border-radius: 15px;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+.score-box { border-color: rgba(0, 240, 255, 0.3); }
+.time-box { border-color: rgba(255, 42, 133, 0.3); }
+
+.label {
+    font-family: var(--font-en);
+    font-size: 0.7rem;
+    color: #aaa;
+}
+
+#score-value, #time-value {
+    font-family: var(--font-en);
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.target-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(5px);
+    padding: 15px 30px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+#target-word {
+    font-size: 2rem;
+    font-weight: 900;
+    margin-top: 5px;
+}
+
+.hud-center {
+    position: absolute;
+    top: 30%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+}
+
+#combo-display {
+    font-family: var(--font-en);
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--neon-green);
+    text-shadow: 0 0 10px var(--neon-green);
+    animation: pop 0.3s ease-out;
+}
+
+#feedback-display {
+    font-size: 2.5rem;
+    font-weight: 900;
+    margin-top: 10px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.3s;
+}
+.feedback-good { color: var(--neon-green); text-shadow: 0 0 15px var(--neon-green); }
+.feedback-bad { color: var(--neon-pink); text-shadow: 0 0 15px var(--neon-pink); }
+
+@keyframes pop {
+    0% { transform: scale(0.5); opacity: 0; }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* --------------------
+   ゲームオブジェクト
+-------------------- */
+#play-area {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+}
+
+#player-cursor {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 20;
+    transition: width 0.1s, height 0.1s;
+}
+
+.cursor-ring {
+    width: 100%;
+    height: 100%;
+    border: 2px solid var(--neon-blue);
+    border-radius: 50%;
+    box-shadow: 0 0 15px inset rgba(0, 240, 255, 0.5), 0 0 15px rgba(0, 240, 255, 0.5);
+    animation: pulse-ring 2s infinite;
+}
+
+.cursor-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    background: #fff;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 10px #fff;
+}
+
+@keyframes pulse-ring {
+    0% { transform: scale(0.95); box-shadow: 0 0 15px rgba(0, 240, 255, 0.5); }
+    50% { transform: scale(1.05); box-shadow: 0 0 25px rgba(0, 240, 255, 0.8); }
+    100% { transform: scale(0.95); box-shadow: 0 0 15px rgba(0, 240, 255, 0.5); }
+}
+
+.word-entity {
+    position: absolute;
+    padding: 10px 20px;
+    border-radius: 30px;
+    background: rgba(42, 27, 61, 0.8); /* Pastel purple base */
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #fff;
+    font-size: 1.2rem;
+    font-weight: bold;
+    transform: translate(-50%, -50%);
+    pointer-events: auto; /* タップ・スワイプ判定のため */
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    white-space: nowrap;
+    transition: transform 0.1s, filter 0.1s;
+}
+
+/* ホバー/タッチ時のエフェクト */
+.word-entity.active {
+    filter: brightness(1.5);
+    transform: translate(-50%, -50%) scale(1.1);
+    border-color: var(--neon-blue);
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+}
+
+.particle {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    background: var(--neon-green);
+    border-radius: 50%;
+    pointer-events: none;
+    box-shadow: 0 0 10px var(--neon-green);
+}
+
+/* リザルト */
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    width: 200px;
+    margin: 10px 0;
+    font-family: var(--font-en);
+    font-size: 1.2rem;
+}
+
+.highlight {
+    color: var(--neon-blue);
+    text-shadow: 0 0 10px var(--neon-blue);
+    font-weight: 900;
+}
